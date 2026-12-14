@@ -362,6 +362,12 @@ export async function onRequest({ request, next, env }) {
   const accessKey = (env && env.ACCESS_KEY) || ACCESS_KEY;
 
   const url = new URL(request.url);
+  // 기존 www 링크는 새 사이트의 같은 경로로 보낸다. 이전 폼 본문은 전달하지 않는다.
+  if (url.hostname === "www.bupai.net") {
+    const status = request.method === "GET" || request.method === "HEAD" ? 301 : 303;
+    return Response.redirect(`https://bupai.net${url.pathname}${url.search}`, status);
+  }
+
   const cookie = request.headers.get("Cookie") || "";
 
   // 검색엔진에는 공개 소개 페이지("/")만 허용한다
